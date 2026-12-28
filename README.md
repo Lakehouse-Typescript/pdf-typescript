@@ -1,12 +1,16 @@
-# PDF TypeScript
+# PDF TypeScript — Create PDFs with searchable text and vector graphics
 
 Draw vector shapes, searchable text, images and links on PDF pages in Node.js. Each drawing call records its inputs synchronously. `await document.save()` returns a complete PDF as a `Uint8Array`.
 
+Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+
 [![First page of the Lake Silvaplana field guide](examples/guide.png)](examples/guide.mjs)
 
-## Try the examples
+<a id="try-the-examples"></a>
 
-Use Node.js 22.22.2 or newer. From the checkout, build the [two-page field guide](examples/guide.mjs) and render a smaller [JSON drawing](examples/drawing.json).
+## Quick start
+
+From the checkout, build the [two-page field guide](examples/guide.mjs) and render a smaller [JSON drawing](examples/drawing.json).
 
 ```sh
 npm ci

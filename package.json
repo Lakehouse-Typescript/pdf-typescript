@@ -2,6 +2,21 @@
   "name": "pdf-typescript",
   "version": "0.1.0",
   "description": "Draw vector paths, searchable text, images and links into multi-page PDFs with TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/pdf-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/pdf-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/pdf-typescript/issues"
+  },
+  "keywords": [
+    "pdf",
+    "vector-graphics",
+    "typography",
+    "documents",
+    "typescript"
+  ],
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -24,6 +39,7 @@
     "dist",
     "examples",
     "README.md",
+    "FEATURES.md",
     "LICENSE"
   ],
   "scripts": {
