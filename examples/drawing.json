@@ -1,0 +1,45 @@
+{
+  "metadata": { "title": "An evening on the lake" },
+  "pages": [
+    {
+      "width": 420,
+      "height": 260,
+      "commands": [
+        ["drawRect", 0, 0, 420, 260, { "fill": "#f4eddc" }],
+        [
+          "drawRect",
+          20,
+          20,
+          380,
+          168,
+          {
+            "fill": {
+              "x1": 0,
+              "y1": 20,
+              "x2": 0,
+              "y2": 188,
+              "stops": [
+                { "offset": 0, "color": "#83b6af" },
+                { "offset": 1, "color": "#ffdfab" }
+              ]
+            }
+          }
+        ],
+        ["drawPath", "M275 83a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z", { "fill": "coral" }],
+        [
+          "drawPath",
+          "M20 160L90 92 114 103 157 47 227 143 278 120 330 163 400 102V188H20Z",
+          { "fill": "#196256" }
+        ],
+        ["drawPath", "M20 136L97 158 194 171 297 166 400 136V188H20Z", { "fill": "#0c413b" }],
+        [
+          "drawText",
+          "Evening on the lake",
+          20,
+          228,
+          { "size": 26, "font": "Times-Roman", "color": "#0c413b" }
+        ]
+      ]
+    }
+  ]
+}

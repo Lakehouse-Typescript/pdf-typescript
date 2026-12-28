@@ -1,0 +1,62 @@
+{
+  "name": "pdf-typescript",
+  "version": "0.1.0",
+  "description": "Draw vector paths, searchable text, images and links into multi-page PDFs with TypeScript.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "pdf-ts": "./dist/cli.js",
+    "pdf-typescript": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/guide.mjs",
+    "test:poppler": "npm run build && node scripts/poppler.mjs",
+    "test:package": "node scripts/package.mjs",
+    "link:local": "node scripts/link-local.mjs",
+    "format": "prettier --write src scripts test examples/*.mjs examples/*.json package.json tsconfig*.json README.md",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "color": ">=5",
+    "image-size": ">=2",
+    "pdfkit": ">=0.17",
+    "svgpath": ">=2.5"
+  },
+  "peerDependencies": {
+    "skia-typescript": ">=0.1"
+  },
+  "peerDependenciesMeta": {
+    "skia-typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "@types/pdfkit": ">=0.17",
+    "fast-png": ">=7",
+    "pdf-lib": ">=1.17",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}
