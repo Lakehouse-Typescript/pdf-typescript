@@ -108,6 +108,36 @@ test("links honor transformed rectangular clips, restoration and forward destina
   assert.equal(point.lookup(3).asNumber(), 260)
 })
 
+test("link rectangles use the drawing transform at the time of each link across saves", async () => {
+  const doc = new PDFDocument()
+  const page = doc.addPage({ width: 300, height: 200 })
+  page
+    .link(1, 2, 10, 12, "https://example.org/")
+    .translate(20, 10)
+    .link(5, 10, 30, 20, { page: 0 })
+    .scale(2)
+    .link(5, 10, 30, 20, "https://example.org/map")
+  const first = await doc.save()
+  page.translate(80, 20).save().rotate(90).clipRect(0, 0, 12, 6).link(0, 0, 20, 20, { page: 0 })
+  const rectangles = async (bytes) => {
+    const links = (await Reader.load(bytes)).getPage(0).node.Annots()
+    return Array.from({ length: links.size() }, (_, i) =>
+      links
+        .lookup(i)
+        .lookup(name("Rect"))
+        .asArray()
+        .map((n) => n.asNumber()),
+    )
+  }
+  const expected = [
+    [1, 186, 11, 198],
+    [25, 160, 55, 180],
+    [30, 130, 90, 170],
+  ]
+  assert.deepEqual(await rectangles(first), expected)
+  assert.deepEqual(await rectangles(await doc.save()), [...expected, [168, 126, 180, 150]])
+})
+
 test("registered fonts and repeated bitmap assets survive input mutation and share PDF resources", async () => {
   const doc = new PDFDocument()
   const bytes = Buffer.from(font)

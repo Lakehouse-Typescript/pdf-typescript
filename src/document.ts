@@ -285,12 +285,13 @@ export class PDFDocument {
           doc.addPage({ size: [page.width, page.height], margin: 0 })
           for (const [name, { x, y }] of destinations[index]) doc.addNamedDestination(name, "XYZ", x, y, null)
           const { drawings, links, stack } = pages.get(page)!
-          for (const draw of drawings) draw(doc, fonts)
-          for (let n = 0; n < stack.length; n++) doc.restore()
+          // Link rectangles are already in page coordinates. Emit them before drawing transforms.
           for (const { area, target } of links) {
             if (typeof target === "string") doc.link(...area, target)
             else doc.goTo(...area, destination(target))
           }
+          for (const draw of drawings) draw(doc, fonts)
+          for (let n = 0; n < stack.length; n++) doc.restore()
         }
         doc.end()
       } catch (error) {
