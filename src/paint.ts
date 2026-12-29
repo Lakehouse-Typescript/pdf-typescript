@@ -32,14 +32,23 @@ function gradient({ x1, y1, x2, y2, stops }: LinearGradient) {
   }
 }
 
+function pigment(value: string | LinearGradient | undefined) {
+  if (value === undefined) return
+  if (typeof value === "string") {
+    const { hex, alpha } = ink(value)
+    const solid = { color: hex, alpha }
+    return () => solid
+  }
+  if (!value || typeof value !== "object") throw new TypeError("Expected a CSS color or linear gradient")
+  const ramp = gradient(value)
+  return (doc: PDFKit.PDFDocument) => ({ color: ramp(doc), alpha: 1 })
+}
+
 export function brush(p: Paint, alpha: number) {
   const { stroke, lineWidth = 1, lineCap = "butt", lineJoin = "miter", miterLimit = 10, dashOffset = 0 } = p
   const fill = p.fill ?? (stroke === undefined ? "black" : undefined)
-  if (fill !== undefined && typeof fill !== "string" && typeof fill !== "object")
-    throw new TypeError("Expected a CSS color or linear gradient")
-  const color = typeof fill === "string" ? ink(fill) : undefined
-  const ramp = typeof fill === "object" ? gradient(fill) : undefined
-  const outline = stroke !== undefined ? ink(stroke) : undefined
+  const interior = pigment(fill)
+  const border = stroke === fill ? interior : pigment(stroke)
   const overall = alpha * opacity(p.opacity ?? 1)
   const fillRule = rule(p.fillRule ?? "nonzero")
   const dash = p.dash ? [...p.dash] : []
@@ -52,11 +61,13 @@ export function brush(p: Paint, alpha: number) {
   if (dash.length % 2) dash.push(...dash)
   return (doc: PDFKit.PDFDocument, shape: () => void) => {
     doc.save()
-    if (color) doc.fillColor(color.hex, color.alpha * overall)
-    if (ramp) doc.fillColor(ramp(doc), overall)
+    const color = interior?.(doc)
+    // One shared pattern keeps the fill and stroke aligned in this transform.
+    const outline = border === interior ? color : border?.(doc)
+    if (color) doc.fillColor(color.color, color.alpha * overall)
     if (outline) {
       doc
-        .strokeColor(outline.hex, outline.alpha * overall)
+        .strokeColor(outline.color, outline.alpha * overall)
         .lineWidth(lineWidth)
         .lineCap(lineCap)
         .lineJoin(lineJoin)
@@ -70,7 +81,7 @@ export function brush(p: Paint, alpha: number) {
       }
     }
     shape()
-    if (outline && (color || ramp)) doc.fillAndStroke(fillRule)
+    if (outline && color) doc.fillAndStroke(fillRule)
     else if (outline) doc.stroke()
     else doc.fill(fillRule)
     doc.restore()

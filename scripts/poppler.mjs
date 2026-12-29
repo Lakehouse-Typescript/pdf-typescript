@@ -51,6 +51,13 @@ try {
     { stroke: "black", lineWidth: 4 },
   )
   pdf.addPage(size).drawText("Second page", 10, 30, { font: "Atlas", size: 16 })
+    .save().translate(20, 65).scale(2).opacity(0.5)
+    .drawPath("M0 0H100", {
+      stroke: { x1: 0, y1: 0, x2: 100, y2: 0, stops: [
+        { offset: 0, color: "red" }, { offset: 1, color: "blue" },
+      ] },
+      lineWidth: 6,
+    }).restore()
   writeFileSync(file, await pdf.save())
   assert.match(read("pdfinfo"), /Pages:\s+2/)
   assert.match(read("pdfinfo", "-url"), /https:\/\/example.org\/map/)
@@ -78,7 +85,13 @@ try {
   near(20, 122, [0, 0, 255])
   near(60, 122, [0, 255, 0])
   near(130, 110, [0, 0, 0])
-  assert.equal(decode(readFileSync(join(dir, "page-2.png"))).height, 170)
+  const other = decode(readFileSync(join(dir, "page-2.png")))
+  assert.equal(other.height, 170)
+  for (const [x, expected] of [[40, [242, 127, 140]], [120, [191, 127, 191]], [200, [140, 127, 242]]]) {
+    const offset = (65 * other.width + x) * other.channels
+    const actual = other.data.subarray(offset, offset + 3)
+    assert.ok(actual.every((v, i) => Math.abs(v - expected[i]) <= 3), `gradient at ${x} was ${actual}`)
+  }
   console.log(
     "Verified both pages with Poppler, including text, font subsetting, links, clipping, color, curves and images.",
   )

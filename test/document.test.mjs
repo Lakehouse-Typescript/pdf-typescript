@@ -74,6 +74,32 @@ test("SVG curves, command arrays, alpha, even-odd clipping and gradient fills re
   assert.doesNotMatch(content, /\/I\d+ Do/)
 })
 
+test("linear gradient outlines snapshot their stops and share a pattern with a matching fill", async () => {
+  const doc = new PDFDocument()
+  const page = doc.addPage()
+  const ramp = {
+    x1: 0, y1: 0, x2: 100, y2: 0,
+    stops: [
+      { offset: 0, color: "red" },
+      { offset: 1, color: "blue" },
+    ],
+  }
+  page.drawRect(10, 20, 90, 30, { fill: ramp, stroke: ramp, lineWidth: 6 })
+  page.drawPath("M0 60H100", { stroke: ramp, lineWidth: 4 })
+  ramp.stops.length = 0
+  assert.throws(() => page.drawPath("M0 80H100", { stroke: ramp }), /stops/)
+  const rendered = (await Reader.load(await doc.save())).getPage(0)
+  const content = operators(rendered)
+  const patterns = rendered.node.Resources().lookup(name("Pattern"))
+  assert.equal(patterns.keys().length, 2)
+  const [combined, line] = patterns.keys().map(String)
+  assert.ok(content.includes(combined + " scn"))
+  assert.ok(content.includes(combined + " SCN"))
+  assert.ok(content.includes(line + " SCN"))
+  assert.match(content, /90 30 re\nB\n/)
+  assert.match(content, /100 60 l\nS\n/)
+})
+
 test("links honor transformed rectangular clips, restoration and forward destinations", async () => {
   const doc = new PDFDocument()
   const p = doc.addPage({ width: 220, height: 160 })

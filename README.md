@@ -1,6 +1,6 @@
-# PDF TypeScript — Create PDFs with searchable text and vector graphics
+# PDF TypeScript
 
-Draw vector shapes, searchable text, images and links on PDF pages in Node.js. Each drawing call records its inputs synchronously. `await document.save()` returns a complete PDF as a `Uint8Array`.
+Draw searchable text, vector shapes, images and links on PDF pages in Node.js. Drawing calls record each change immediately. When you’re ready, `await pdf.save()` returns the PDF as a `Uint8Array`.
 
 Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
@@ -10,7 +10,7 @@ Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com
 
 ## Quick start
 
-From the checkout, build the [two-page field guide](examples/guide.mjs) and render a smaller [JSON drawing](examples/drawing.json).
+From the repository root, make a [two-page field guide](examples/guide.mjs) and a second PDF from a [JSON drawing](examples/drawing.json).
 
 ```sh
 npm ci
@@ -18,11 +18,14 @@ npm run demo
 node dist/cli.js examples/drawing.json build/evening.pdf
 ```
 
-Open `build/guide.pdf` and follow the footer links between the landscape and its elevation profile. The cover uses SVG paths and linear gradients. The captions use an embedded TrueType font.
+- In `build/guide.pdf`, use the footer links to move between the lake and its elevation profile. The cover combines SVG paths and linear gradients. The captions use an embedded TrueType font.
+- Open `build/evening.pdf` to see the drawing from the JSON file.
 
 ## Draw from TypeScript
 
-Run `npm pack` here and install the generated archive in your application.
+Copy [Liberation Sans](examples/LiberationSans-Regular.ttf) to `body.ttf` in the repository root. Save the code below as `notes.mjs` alongside it. Run `node notes.mjs`, open `notes.pdf` and click **Read the second page**.
+
+To use the library in another project, run `npm pack` here and install the generated archive in your app.
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises"
@@ -48,11 +51,19 @@ pdf.addPage().drawText("Second page", 36, 60)
 await writeFile("notes.pdf", await pdf.save())
 ```
 
-Choose a local TrueType or OpenType font containing the glyphs in your text. The included [Liberation Sans](examples/LiberationSans-Regular.ttf) covers the example. Fonts are registered by name and subset on save. Standard PDF fonts such as Helvetica and Times-Roman are available for Western text. Text uses an alphabetic baseline, so two runs with the same `y` share a line. Pass one line at a time with optional `characterSpacing` and `wordSpacing`.
+## Fonts and text
+
+Register a TrueType or OpenType font by name. Choose one that covers the characters in your text. When you save, the library embeds just the glyphs you use. For Western text, you can also use built-in PDF fonts such as Helvetica and Times-Roman.
+
+Two text runs with the same `y` share an alphabetic baseline. Draw one line at a time and adjust `characterSpacing` or `wordSpacing` as needed.
 
 ## Page coordinates and drawing
 
-The origin is the upper-left corner. Coordinates increase to the right and down. One point is 1/72 inch. `addPage()` defaults to A4. Use `LETTER`, `A4` or a `{ width, height }` object up to 14,400 points on each side. A landscape page has a larger width than height. You can revisit earlier pages and save a fresh snapshot after each edit.
+The origin is the top-left corner. `x` increases to the right and `y` increases downward. Each point is 1/72 inch.
+
+`addPage()` defaults to A4. Pass `LETTER`, `A4` or a custom `{ width, height }` with sides up to 14,400 points. For landscape, make the page wider than it is tall.
+
+You can return to an earlier page and save another copy after editing. Try the snippets below just before the `writeFile` call in the example above.
 
 | Operation                                                                           | Behavior                                                                                            |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -101,11 +112,13 @@ const picture = Picture.record(rect(0, 0, 120, 80), (canvas) => {
 page.drawPicture(picture, 40, 340, { fallback: "error" })
 ```
 
-The picture's cull rectangle starts at the supplied position. Solid paths, clamped linear gradient fills, recorded glyph outlines, transforms and intersecting clips stay vector. Use `drawText` for searchable labels. Other shaders, filters, composited layers, special blend modes and inverse or difference clips use a PNG of the entire picture. The fallback defaults to one pixel per point with a 16-megapixel limit. Set `scale` to change resolution or `fallback: "error"` for strict vector playback.
+The picture’s cull rectangle starts at the supplied position. Solid paths, clamped linear gradient fills, recorded glyph outlines, transforms and intersecting clips stay vector. Use `drawText` for searchable labels.
+
+By default, the library renders the entire picture as a PNG for other shaders, filters, composited layers, special blend modes and inverse or difference clips. The default resolution is one pixel per point, with a 16-megapixel limit. Set `scale` to adjust the resolution or `fallback: "error"` for strict vector playback.
 
 ## JSON CLI
 
-Both `pdf-ts` and `pdf-typescript` take a JSON input and a PDF output. A dash selects stdin or stdout. Each command is an array containing the page method followed by its arguments. The CLI accepts the drawing operations above, with local fonts and images supplied by named flags.
+`pdf-ts` and `pdf-typescript` both read JSON and write PDF. Use `-` for stdin or stdout. Each command is an array with the page method first, followed by its arguments. Use the drawing methods above and supply local fonts and images by name.
 
 ```sh
 node dist/cli.js - build/label.pdf --font Body=examples/LiberationSans-Regular.ttf <<'JSON'

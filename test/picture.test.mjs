@@ -76,3 +76,33 @@ test("transformed clamped linear fills stay vector", peer, async () => {
   assert.equal(resources.lookup(PDFName.of("Pattern")).keys().length, 1)
   assert.equal(resources.lookup(PDFName.of("XObject"))?.keys().length ?? 0, 0)
 })
+
+test("gradient chart lines retain stroke alpha, clipping, dashes and placement in strict vector mode", peer, async () => {
+  const { Picture, Shader, rect } = skia
+  const scene = Picture.record(rect(10, 20, 100, 40), (canvas) => {
+    canvas.translate(10, 20)
+    canvas.clipRect(rect(2, 0, 96, 40))
+    canvas.drawLine(0, 20, 100, 20, {
+      shader: Shader.linearGradient([0, 0], [100, 0], ["red", "blue"]),
+      alpha: 128,
+      strokeWidth: 6,
+      strokeCap: "round",
+      dash: { intervals: [10, 5], phase: 2 },
+    })
+  })
+  const pdf = new PDFDocument()
+  pdf.addPage({ width: 180, height: 90 }).opacity(0.5).scale(1.5).drawPicture(scene, 4, 6, { fallback: "error" })
+  const page = (await Reader.load(await pdf.save())).getPage(0)
+  const stream = inflateSync(page.node.lookup(PDFName.of("Contents")).contents).toString("latin1")
+  assert.match(stream, /\/Pattern CS\n\/\w+ SCN/)
+  assert.match(stream, /\[10 5\] 2 d/)
+  assert.match(stream, /100 20 l\nS\n/)
+  const resources = page.node.Resources()
+  const patterns = resources.lookup(PDFName.of("Pattern"))
+  const matrix = patterns.lookup(patterns.keys()[0]).lookup(PDFName.of("Matrix"))
+  assert.deepEqual(matrix.asArray().map((v) => v.asNumber()), [1.5, 0, 0, -1.5, 6, 81])
+  const states = resources.lookup(PDFName.of("ExtGState"))
+  const alpha = states.lookup(states.keys()[0]).lookup(PDFName.of("CA")).asNumber()
+  assert.ok(Math.abs(alpha - 64 / 255) < 1e-6)
+  assert.equal(resources.lookup(PDFName.of("XObject"))?.keys().length ?? 0, 0)
+})

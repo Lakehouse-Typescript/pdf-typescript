@@ -25,7 +25,7 @@ export interface LinearGradient {
 }
 export interface Paint {
   fill?: string | LinearGradient
-  stroke?: string
+  stroke?: string | LinearGradient
   lineWidth?: number
   fillRule?: FillRule
   opacity?: number

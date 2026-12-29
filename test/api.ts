@@ -37,6 +37,7 @@ export async function sample(image?: Uint8Array, picture?: SkiaPicture): Promise
   const paint: Paint = { fill, stroke: "navy", lineWidth: 2, fillRule: rule }
   const end: PathCommand = ["Z"]
   const path: Path = [["M", 10, 10], ["L", 100, 10], ["Q", 110, 95, 20, 70], end]
+  page.drawPath(path, { stroke: fill, lineWidth: 4 })
   page.save().translate(40, 20).scale(2).clipRect(0, 0, 100, 100).drawPath(path, paint).restore()
   const text: TextOptions = { font: "Helvetica", size: 18, color: "#30574a" }
   page.drawText("Open the next page", 32, 300, text)

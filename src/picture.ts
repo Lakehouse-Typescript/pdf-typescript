@@ -122,18 +122,13 @@ class VectorRecorder {
   drawPath(path: Geometry, brush: Brush) {
     const d = path.toSVGString()
     if (!d) return this
-    const ramp =
-      brush.style === "fill" && !brush.colorFilter && brush.blendMode === "srcOver"
-        ? brush.shader?.linearGradientInfo
-        : undefined
-    const ink = ramp ? undefined : solid(brush)
+    const ramp = !brush.colorFilter && brush.blendMode === "srcOver" ? brush.shader?.linearGradientInfo : undefined
+    const ink = ramp
+      ? { ...ramp, stops: ramp.stops.map((stop) => ({ offset: stop.offset, color: color(stop.color) })) }
+      : solid(brush)
     const paint: Paint = {
       fillRule: fillRule(path),
-      fill: ramp
-        ? { ...ramp, stops: ramp.stops.map((stop) => ({ offset: stop.offset, color: color(stop.color) })) }
-        : brush.style === "stroke"
-          ? undefined
-          : ink,
+      fill: brush.style === "stroke" ? undefined : ink,
       opacity: ramp ? (brush.color >>> 24) / 255 : 1,
       stroke: brush.style === "fill" ? undefined : ink,
       lineWidth: brush.strokeWidth,
