@@ -101,7 +101,7 @@ page.restore()
 
 ## Skia pictures
 
-Install the optional `skia-typescript` peer to replay recorded pictures directly. With sibling checkouts, run `npm run link:local` after building Skia.
+Install the optional `skia-typescript` peer to replay recorded pictures directly. Both `npm ci` and `npm install` link a built Skia checkout in `../skia-typescript` automatically. If you build Skia later or use `--ignore-scripts`, run `npm run link:local` here.
 
 ```ts
 import { Picture, rect } from "skia-typescript"

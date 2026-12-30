@@ -49,6 +49,7 @@
     "demo": "npm run build && node examples/guide.mjs",
     "test:poppler": "npm run build && node scripts/poppler.mjs",
     "test:package": "node scripts/package.mjs",
+    "prepare": "node scripts/link-local.mjs --if-available",
     "link:local": "node scripts/link-local.mjs",
     "format": "prettier --write src scripts test examples/*.mjs examples/*.json package.json tsconfig*.json README.md",
     "prepack": "npm run build",
