@@ -51,7 +51,10 @@
     "test:package": "node scripts/package.mjs",
     "link:local": "node scripts/link-local.mjs",
     "format": "prettier --write src scripts test examples/*.mjs examples/*.json package.json tsconfig*.json README.md",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "dependencies": {
     "color": ">=5",
@@ -71,6 +74,7 @@
     "@types/node": ">=20",
     "@types/pdfkit": ">=0.17",
     "fast-png": ">=7",
+    "oxlint": ">=1.95.0",
     "pdf-lib": ">=1.17",
     "prettier": ">=3",
     "typescript": ">=5.9"
