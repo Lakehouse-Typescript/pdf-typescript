@@ -2,7 +2,7 @@
 
 Draw searchable text, vector shapes, images and links on PDF pages in Node.js. Drawing calls record each change immediately. When you’re ready, `await pdf.save()` returns the PDF as a `Uint8Array`.
 
-Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.22.2+ · [Quick start](#quick-start) · [CLI](#json-cli) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 [![First page of the Lake Silvaplana field guide](examples/guide.png)](examples/guide.mjs)
 
@@ -117,6 +117,8 @@ The picture’s cull rectangle starts at the supplied position. Solid paths, cla
 By default, the library renders the entire picture as a PNG for other shaders, filters, composited layers, special blend modes and inverse or difference clips. The default resolution is one pixel per point, with a 16-megapixel limit. Set `scale` to adjust the resolution or `fallback: "error"` for strict vector playback.
 
 ## JSON CLI
+
+Use `node dist/cli.js --help` to check the font and image options and `node dist/cli.js --version` to identify the build. For SVG artwork, the [vector export example](https://github.com/Lakehouse-Typescript/svg-typescript#command-line) keeps the drawing scalable on the page.
 
 `pdf-ts` and `pdf-typescript` both read JSON and write PDF. Use `-` for stdin or stdout. Each command is an array with the page method first, followed by its arguments. Use the drawing methods above and supply local fonts and images by name.
 

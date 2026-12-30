@@ -4,7 +4,10 @@ import { readFile, writeFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
 import { PDFDocument, type PDFPage } from "./document.js"
 
-const help = `Usage: pdf-ts <drawing.json | -> <output.pdf | -> [options]
+const invokedName = process.argv[1]?.split(/[\\/]/).pop()
+const cliName = invokedName === "pdf-typescript" ? invokedName : "pdf-ts"
+
+const help = `Usage: ${cliName} <drawing.json | -> <output.pdf | -> [options]
 
   --font <name=path>    Register a local TrueType or OpenType font (repeatable)
   --image <name=path>   Register a PNG or JPEG for drawImage (repeatable)
@@ -15,7 +18,7 @@ The input is a JSON object with optional metadata and a pages array.
 Each page specifies width, height and commands in top-left PDF points.
 
 Example:
-  pdf-ts drawing.json output.pdf
+  ${cliName} drawing.json output.pdf
 
 drawing.json:
   {"pages":[{"width":200,"height":100,"commands":[["drawText","Hello",20,50]]}]}`
@@ -100,9 +103,9 @@ async function main() {
 main().catch((error) => {
   if (error instanceof Error && "code" in error && error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
     const message = error.message.split(". To specify a positional argument")[0]
-    console.error(`pdf-ts: ${message}\nRun pdf-ts --help for usage.`)
+    console.error(`${cliName}: ${message}\nRun ${cliName} --help for usage.`)
   } else {
-    console.error("pdf-ts: " + error.message)
+    console.error(`${cliName}: ` + error.message)
   }
   process.exitCode = 1
 })
