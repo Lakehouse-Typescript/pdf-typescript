@@ -12,7 +12,7 @@ import {
   type Bounds,
   type Matrix,
 } from "./geometry.js"
-import { brush, ink, rule } from "./paint.js"
+import { brush, ink, rule, type GradientCache } from "./paint.js"
 import { drawPicture } from "./picture.js"
 import {
   A4,
@@ -29,7 +29,11 @@ import {
   type TextOptions,
 } from "./types.js"
 
-type Drawing = (doc: PDFKit.PDFDocument, fonts: Map<string, string>) => void
+interface PageResources {
+  fonts: Map<string, string>
+  gradients: GradientCache
+}
+type Drawing = (doc: PDFKit.PDFDocument, resources: PageResources) => void
 interface State {
   matrix: Matrix
   clip: Bounds
@@ -161,14 +165,14 @@ export class PDFPage {
   }
   drawRect(x: number, y: number, width: number, height: number, paint: Paint = {}) {
     finite(x, y, width, height)
-    const apply = brush(paint, this.#state.alpha)
-    this.#plan.drawings.push((doc) => apply(doc, () => doc.rect(x, y, width, height)))
+    const apply = brush(paint, this.#state.alpha, this.#state.matrix)
+    this.#plan.drawings.push((doc, { gradients }) => apply(doc, gradients, () => doc.rect(x, y, width, height)))
     return this
   }
   drawPath(path: Path, paint: Paint = {}) {
     const segments = commands(path)
-    const apply = brush(paint, this.#state.alpha)
-    this.#plan.drawings.push((doc) => apply(doc, () => trace(doc, segments)))
+    const apply = brush(paint, this.#state.alpha, this.#state.matrix)
+    this.#plan.drawings.push((doc, { gradients }) => apply(doc, gradients, () => trace(doc, segments)))
     return this
   }
   /** Draw a single line with its alphabetic baseline at y. */
@@ -179,7 +183,7 @@ export class PDFPage {
     positive(size)
     const { hex, alpha } = ink(color)
     const coverage = this.#state.alpha * alpha * opacity(options.opacity ?? 1)
-    this.#plan.drawings.push((doc, fonts) => {
+    this.#plan.drawings.push((doc, { fonts }) => {
       const alias = fonts.get(font) ?? (standard.has(font) ? font : undefined)
       if (!alias) throw new Error("Unregistered font: " + font)
       doc
@@ -290,7 +294,8 @@ export class PDFDocument {
             if (typeof target === "string") doc.link(...area, target)
             else doc.goTo(...area, destination(target))
           }
-          for (const draw of drawings) draw(doc, fonts)
+          const resources: PageResources = { fonts, gradients: new Map() }
+          for (const draw of drawings) draw(doc, resources)
           for (let n = 0; n < stack.length; n++) doc.restore()
         }
         doc.end()

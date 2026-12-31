@@ -74,7 +74,7 @@ test("SVG curves, command arrays, alpha, even-odd clipping and gradient fills re
   assert.doesNotMatch(content, /\/I\d+ Do/)
 })
 
-test("linear gradient outlines snapshot their stops and share a pattern with a matching fill", async () => {
+test("matching gradients share a pattern across fills and strokes and snapshot their stops", async () => {
   const doc = new PDFDocument()
   const page = doc.addPage()
   const ramp = {
@@ -85,19 +85,63 @@ test("linear gradient outlines snapshot their stops and share a pattern with a m
     ],
   }
   page.drawRect(10, 20, 90, 30, { fill: ramp, stroke: ramp, lineWidth: 6 })
-  page.drawPath("M0 60H100", { stroke: ramp, lineWidth: 4 })
+  page.drawPath("M0 60H100", { stroke: structuredClone(ramp), lineWidth: 4, opacity: 0.5 })
   ramp.stops.length = 0
   assert.throws(() => page.drawPath("M0 80H100", { stroke: ramp }), /stops/)
   const rendered = (await Reader.load(await doc.save())).getPage(0)
   const content = operators(rendered)
   const patterns = rendered.node.Resources().lookup(name("Pattern"))
-  assert.equal(patterns.keys().length, 2)
-  const [combined, line] = patterns.keys().map(String)
-  assert.ok(content.includes(combined + " scn"))
-  assert.ok(content.includes(combined + " SCN"))
-  assert.ok(content.includes(line + " SCN"))
+  assert.equal(patterns.keys().length, 1)
+  const [pattern] = patterns.keys()
+  assert.deepEqual(content.match(/^\/\w+ (?:scn|SCN)$/gm), [
+    pattern + " scn",
+    pattern + " SCN",
+    pattern + " SCN",
+  ])
   assert.match(content, /90 30 re\nB\n/)
   assert.match(content, /100 60 l\nS\n/)
+})
+
+test("gradient reuse respects transforms, stop edits, pages and repeated saves", async () => {
+  const doc = new PDFDocument()
+  const size = { width: 200, height: 100 }
+  const ramp = {
+    x1: 0,
+    y1: 0,
+    x2: 80,
+    y2: 0,
+    stops: [
+      { offset: 0, color: "red" },
+      { offset: 1, color: "blue" },
+    ],
+  }
+  const page = doc.addPage(size)
+  page.drawRect(0, 0, 80, 10, { fill: ramp })
+  page.save().translate(90, 0).drawRect(0, 0, 80, 10, { fill: ramp }).restore()
+  ramp.stops[0].color = "#ff0000"
+  page.drawRect(0, 20, 80, 10, { fill: ramp })
+  doc.addPage(size).drawRect(0, 0, 80, 10, { fill: ramp })
+  const first = doc.save()
+  ramp.stops[0].color = "rgba(255,0,0,0.5)"
+  page.drawRect(0, 40, 80, 10, { fill: ramp })
+  page.drawRect(0, 60, 80, 10, { fill: ramp })
+
+  const original = await Reader.load(await first)
+  assert.equal(original.getPage(0).node.Resources().lookup(name("Pattern")).keys().length, 2)
+  const [front, back] = (await Reader.load(await doc.save())).getPages()
+  assert.equal(back.node.Resources().lookup(name("Pattern")).keys().length, 1)
+  const patterns = front.node.Resources().lookup(name("Pattern"))
+  // Count patterns used by fills, excluding the extra pattern for the transparency mask.
+  const fills = Array.from(operators(front).matchAll(/^\/(\w+) scn$/gm), ([, id]) => name(id))
+  assert.equal(fills.length, 5)
+  assert.equal(new Set(fills).size, 3)
+  assert.equal(fills[0], fills[2])
+  assert.equal(fills[3], fills[4])
+  assert.ok(patterns.has(fills[3]))
+  const matrix = (key) =>
+    patterns.lookup(key).lookup(name("Matrix")).asArray().map((n) => n.asNumber())
+  assert.deepEqual(matrix(fills[0]), [1, 0, 0, -1, 0, 100])
+  assert.deepEqual(matrix(fills[1]), [1, 0, 0, -1, 90, 100])
 })
 
 test("links honor transformed rectangular clips, restoration and forward destinations", async () => {
