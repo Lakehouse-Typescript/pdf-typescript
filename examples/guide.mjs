@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { readFile, mkdir, writeFile } from "node:fs/promises"
 import { dirname } from "node:path"
 import { PDFDocument } from "pdf-typescript"

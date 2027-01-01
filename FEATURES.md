@@ -1,5 +1,7 @@
 # PDF TypeScript features
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#json-cli)
+
 [Build the field guide](README.md#quick-start) with `npm run demo`. Open `build/guide.pdf` and follow the footer links between the lake and its elevation profile. The [example](examples/guide.mjs) combines paths, gradients, embedded type and page destinations.
 
 ## Create a document

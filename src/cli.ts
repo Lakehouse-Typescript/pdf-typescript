@@ -11,8 +11,8 @@ const help = `Usage: ${cliName} <drawing.json | -> <output.pdf | -> [options]
 
   --font <name=path>    Register a local TrueType or OpenType font (repeatable)
   --image <name=path>   Register a PNG or JPEG for drawImage (repeatable)
-  -h, --help            Print this help
-  --version             Print the package version
+  -h, --help            Show this help
+  --version             Print the installed version
 
 The input is a JSON object with optional metadata and a pages array.
 Each page specifies width, height and commands in top-left PDF points.
