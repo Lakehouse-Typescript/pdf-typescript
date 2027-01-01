@@ -16,12 +16,17 @@ export type PathCommand =
   | readonly ["C", number, number, number, number, number, number]
   | readonly ["Z"]
 export type Path = string | readonly PathCommand[]
+export interface GradientStop {
+  offset: number
+  color: string
+}
+
 export interface LinearGradient {
   x1: number
   y1: number
   x2: number
   y2: number
-  stops: readonly { offset: number; color: string }[]
+  stops: readonly GradientStop[]
 }
 export interface Paint {
   fill?: string | LinearGradient

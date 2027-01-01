@@ -2,7 +2,7 @@
 
 Draw searchable text, vector shapes, images and links on PDF pages in Node.js. Drawing calls record each change immediately. When you’re ready, `await pdf.save()` returns the PDF as a `Uint8Array`.
 
-Node.js 22.22.2+ · [Quick start](#quick-start) · [CLI](#json-cli) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.22.2+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#json-cli) · [Features](https://github.com/Lakehouse-Typescript/pdf-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 [![First page of the Lake Silvaplana field guide](examples/guide.png)](examples/guide.mjs)
 
@@ -129,6 +129,18 @@ JSON
 ```
 
 Use `--image photo=lake.jpg` with `["drawImage", "photo", 24, 32, 160, 90]`. Both flags can be repeated. The optional top-level `metadata` object accepts `title`, `author`, `subject`, `creator` and `keywords`.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `pdf-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/pdf-ts" --version
+```
 
 ## Verification
 
