@@ -1,4 +1,4 @@
-# PDF TypeScript
+# PDF TypeScript - Draw searchable text and vector graphics in PDFs
 
 Draw searchable text, vector shapes, images and links on PDF pages in Node.js. Drawing calls record each change immediately. When you’re ready, `await pdf.save()` returns the PDF as a `Uint8Array`.
 
